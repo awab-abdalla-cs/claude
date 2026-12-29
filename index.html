@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Calorie &amp; Macro Calculator</title>
-  <meta name="description" content="Answer five quick questions to get a daily calorie target with protein, carbs and fats.">
+  <meta name="description" content="Answer a few quick questions to get a daily calorie target with protein, carbs and fats.">
   <meta name="theme-color" content="#0A0A0C">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%2334D399'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='url(%23g)' stroke-width='6'/%3E%3C/svg%3E">
@@ -12,12 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script src="pixels.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="spotlight" id="spotlight" aria-hidden="true"></div>
 
-  <div class="progress" id="progress" role="progressbar" aria-label="Questions completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+  <div class="progress" id="progress" role="progressbar" aria-label="Questions completed" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
     <div class="progress-fill"></div>
   </div>
 
@@ -29,15 +30,15 @@
       <section class="panel" data-step="goal" data-pos="active">
         <h2 id="q-goal">What’s your goal?</h2>
         <p class="hint">This sets how far your target sits from maintenance.</p>
-        <div class="choices" role="radiogroup" aria-labelledby="q-goal" data-field="goal">
-          <button type="button" class="choice" role="radio" aria-checked="false" data-value="lose">
-            <kbd>1</kbd><span><b>Lose weight</b><small>20% below maintenance</small></span>
+        <div class="choices choices-art" role="radiogroup" aria-labelledby="q-goal" data-field="goal">
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="lose" data-theme="lose">
+            <span class="art" data-icon="lose"></span><b>Lose weight</b>
           </button>
-          <button type="button" class="choice" role="radio" aria-checked="false" data-value="maintain">
-            <kbd>2</kbd><span><b>Maintain</b><small>Eat what you burn</small></span>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="maintain" data-theme="maintain">
+            <span class="art" data-icon="maintain"></span><b>Maintain</b>
           </button>
-          <button type="button" class="choice" role="radio" aria-checked="false" data-value="gain">
-            <kbd>3</kbd><span><b>Gain muscle</b><small>10% above maintenance</small></span>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="gain" data-theme="gain">
+            <span class="art" data-icon="gain"></span><b>Gain muscle</b>
           </button>
         </div>
         <p class="error" role="alert"></p>
@@ -48,10 +49,10 @@
         <p class="hint">The energy equation uses a different constant for each.</p>
         <div class="choices" role="radiogroup" aria-labelledby="q-sex" data-field="sex">
           <button type="button" class="choice" role="radio" aria-checked="false" data-value="female">
-            <kbd>1</kbd><span><b>Female</b></span>
+            <span><b>Female</b></span>
           </button>
           <button type="button" class="choice" role="radio" aria-checked="false" data-value="male">
-            <kbd>2</kbd><span><b>Male</b></span>
+            <span><b>Male</b></span>
           </button>
         </div>
         <p class="error" role="alert"></p>
@@ -104,7 +105,7 @@
       </section>
 
       <section class="panel" data-step="steps" data-pos="after">
-        <h2 id="q-steps">How many steps do you take a day?</h2>
+        <div class="panel-head"><h2 id="q-steps">How many steps do you take a day?</h2><span class="art" data-icon="steps"></span></div>
         <p class="hint">Your phone’s weekly average is a good guess.</p>
         <div class="steps-read" aria-hidden="true">
           <output class="steps-num" id="steps-num" for="steps">7,500</output>
@@ -115,12 +116,47 @@
         <p class="steps-desc" id="steps-desc" aria-hidden="true"></p>
       </section>
 
+      <section class="panel" data-step="lifting" data-pos="after">
+        <div class="panel-head"><h2 id="q-lifting">Do you lift weights? If so, how many hours per week?</h2><span class="art" data-icon="lifting"></span></div>
+        <p class="hint">Count time in the gym, rests included. Leave it at 0 if you don’t lift.</p>
+        <div class="steps-read" aria-hidden="true">
+          <output class="steps-num" for="lifting"><span id="lifting-num">0</span> <small>hours</small></output>
+          <span class="steps-label" id="lifting-label">No lifting</span>
+        </div>
+        <input class="slider" id="lifting" type="range" min="0" max="10" step="0.5" value="0" aria-labelledby="q-lifting">
+        <div class="scale" aria-hidden="true"><span>0</span><span>2.5</span><span>5</span><span>7.5</span><span>10+</span></div>
+        <p class="steps-desc" id="lifting-desc"></p>
+      </section>
+
+      <section class="panel" data-step="bodyfat" data-pos="after">
+        <div class="panel-head"><h2 id="q-bodyfat">What’s your body fat percentage?</h2><span class="art" data-icon="bodyfat"></span></div>
+        <p class="hint">Optional. It lets us base your numbers on lean mass.</p>
+        <label class="field field-lg">
+          <input id="bodyfat" type="text" inputmode="decimal" maxlength="4" placeholder="20" autocomplete="off" aria-labelledby="q-bodyfat" aria-describedby="err-bodyfat">
+          <span class="unit">%</span>
+        </label>
+        <button type="button" class="btn btn-ghost btn-skip" id="skip">Skip / I don’t know</button>
+        <p class="error" id="err-bodyfat" role="alert"></p>
+      </section>
+
       <section class="panel" data-step="results" data-pos="after">
+        <h2 id="r-title" tabindex="-1">Your daily target</h2>
+        <p class="hint" id="r-summary"></p>
+        <div class="choices targets" id="targets" role="radiogroup" aria-label="Weight loss pace" data-field="pace" hidden>
+          <button type="button" class="target" role="radio" aria-checked="false" data-value="slow">
+            <b>Slow</b><span class="target-kcal"></span><small>kcal</small><small class="target-rate"></small>
+          </button>
+          <button type="button" class="target target-main" role="radio" aria-checked="true" data-value="default">
+            <span class="badge">Recommended</span><b>Default</b><span class="target-kcal"></span><small>kcal</small><small class="target-rate"></small>
+          </button>
+          <button type="button" class="target" role="radio" aria-checked="false" data-value="fast">
+            <b>Fast</b><span class="target-kcal"></span><small>kcal</small><small class="target-rate"></small>
+          </button>
+        </div>
+        <p class="sr-only" id="r-live" role="status"></p>
         <div class="bento">
-          <div class="tile tile-main">
-            <h2 id="r-title" tabindex="-1">Your daily target</h2>
+          <div class="tile tile-main" id="r-single">
             <p class="total"><span aria-hidden="true" id="r-target">0</span><span class="sr-only" id="r-target-sr"></span> <small>kcal</small></p>
-            <p class="tile-note" id="r-summary"></p>
           </div>
           <div class="tile tile-macro" data-macro="protein">
             <h3>Protein</h3>
@@ -143,10 +179,12 @@
           <div class="tile tile-half">
             <h3>At rest (BMR)</h3>
             <p class="stat"><span id="r-bmr"></span> <small>kcal</small></p>
+            <p class="tile-note" id="r-formula"></p>
           </div>
           <div class="tile tile-half">
             <h3>Maintenance (TDEE)</h3>
             <p class="stat"><span id="r-tdee"></span> <small>kcal</small></p>
+            <p class="tile-note" id="r-lifting"></p>
           </div>
         </div>
         <p class="caution" id="r-caution" hidden></p>
@@ -160,10 +198,18 @@
 
     <footer class="nav" id="nav">
       <button type="button" class="btn btn-ghost" id="back">Back</button>
-      <p class="keys" id="keys" aria-hidden="true"></p>
       <button type="button" class="btn btn-primary" id="next">Continue</button>
     </footer>
   </main>
+
+  <aside class="summary" id="summary" aria-label="Your answers">
+    <h2 class="summary-title">Your answers</h2>
+    <button type="button" class="summary-pill" id="summary-toggle" aria-expanded="false" aria-controls="summary-body">Your answers <span id="summary-count">0 / 7</span></button>
+    <div class="summary-body" id="summary-body">
+      <p class="summary-empty" id="summary-empty">They’ll stack up here as you go. Click one to change it.</p>
+      <ol class="summary-list" id="summary-list"></ol>
+    </div>
+  </aside>
   <noscript><p class="noscript">This calculator needs JavaScript to run.</p></noscript>
 </body>
 </html>
