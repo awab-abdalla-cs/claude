@@ -16,7 +16,6 @@
   };
   const PACES = { slow: 0.9, default: 0.8, fast: 0.7 };
   const MIN_KCAL = { female: 1200, male: 1500 };
-  const ADULT = 18; // below this, weight loss shows maintenance instead of a deficit
 
   const ACTIVITY = [
     { from: 0,     label: 'Sedentary',       desc: 'Mostly sitting, with short walks around the house or office.' },
@@ -53,7 +52,7 @@
 
   // Returns one target, or one per pace when the plan is weight loss.
   function calculate(answers) {
-    const { goal, sex, age, heightCm, weightKg, steps, liftHours } = answers;
+    const { goal, sex, heightCm, weightKg, steps, liftHours } = answers;
     const bmr = restingKcal(answers);
     const lifting = liftingKcal(liftHours, weightKg);
     const tdee = bmr * activityFactor(steps) + lifting;
@@ -61,10 +60,7 @@
 
     let caution = '';
     let plan = goal;
-    if (goal === 'lose' && age < ADULT) {
-      plan = 'maintain';
-      caution = 'You’re still growing, so this shows maintenance instead of a deficit. If you’d like to change your weight, a doctor or dietitian can help you do it safely.';
-    } else if (goal === 'lose' && weightKg / m2 < 18.5) {
+    if (goal === 'lose' && weightKg / m2 < 18.5) {
       plan = 'maintain';
       caution = 'Your weight is already below the healthy range for your height, so this shows maintenance instead of a deficit. A doctor or dietitian can help you set a goal.';
     }
@@ -241,8 +237,8 @@
     age: () => {
       const a = state.age;
       if (a === null) return ['Enter your age to continue.', ageInput];
-      if (a < 13) return ['Age needs to be 13 or over.', ageInput];
-      if (a > 100) return ['Enter an age between 13 and 100.', ageInput];
+      if (a < 18) return ['This calculator is for adults, so age needs to be 18 or over.', ageInput];
+      if (a > 100) return ['Enter an age between 18 and 100.', ageInput];
     },
     body: () => {
       const metric = units.height === 'cm';
@@ -420,7 +416,7 @@
       renderBody();
     } else {
       const now = parse(input.value);
-      const [lo, hi] = input === ageInput ? [13, 100] : input === bodyFatInput ? [3, 60] : input === cmInput ? [120, 230] : units.weight === 'kg' ? [30, 300] : [67, 661];
+      const [lo, hi] = input === ageInput ? [18, 100] : input === bodyFatInput ? [3, 60] : input === cmInput ? [120, 230] : units.weight === 'kg' ? [30, 300] : [67, 661];
       input.value = tidy(now === null ? Number(input.placeholder) : clamp(now + delta, lo, hi));
       readers.get(input)();
     }

@@ -15,7 +15,7 @@ A short calorie and macro calculator in plain HTML, CSS and JavaScript. There is
 | Fats | 27% of calories |
 | Carbs | The remaining calories |
 
-Weight-loss targets don't go below 1,200 kcal (female) or 1,500 kcal (male), unless maintenance is already lower. If BMI is under 18.5 or age is under 18, the calculator shows maintenance instead of a deficit.
+Weight-loss targets don't go below 1,200 kcal (female) or 1,500 kcal (male), unless maintenance is already lower. If BMI is under 18.5, the calculator shows maintenance instead of a deficit. The calculator is for adults, so the minimum age is 18.
 
 All of these live in the "Calculation" section at the top of `app.js`. The pixel-art icons are text grids in `pixels.js`.
 
