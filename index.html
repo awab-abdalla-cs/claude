@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calorie &amp; Macro Calculator</title>
+  <meta name="description" content="Answer five quick questions to get a daily calorie target with protein, carbs and fats.">
+  <meta name="theme-color" content="#0A0A0C">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%2334D399'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='url(%23g)' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+  <div class="progress" id="progress" role="progressbar" aria-label="Questions completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+    <div class="progress-fill"></div>
+  </div>
+
+  <main class="card">
+    <h1 class="sr-only">Calorie and macro calculator</h1>
+
+    <div class="stage" id="stage">
+
+      <section class="panel" data-step="goal" data-pos="active">
+        <h2 id="q-goal">What’s your goal?</h2>
+        <p class="hint">This sets how far your target sits from maintenance.</p>
+        <div class="choices" role="radiogroup" aria-labelledby="q-goal" data-field="goal">
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="lose">
+            <kbd>1</kbd><span><b>Lose weight</b><small>20% below maintenance</small></span>
+          </button>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="maintain">
+            <kbd>2</kbd><span><b>Maintain</b><small>Eat what you burn</small></span>
+          </button>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="gain">
+            <kbd>3</kbd><span><b>Gain muscle</b><small>10% above maintenance</small></span>
+          </button>
+        </div>
+        <p class="error" role="alert"></p>
+      </section>
+
+      <section class="panel" data-step="sex" data-pos="after">
+        <h2 id="q-sex">What’s your biological sex?</h2>
+        <p class="hint">The energy equation uses a different constant for each.</p>
+        <div class="choices" role="radiogroup" aria-labelledby="q-sex" data-field="sex">
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="female">
+            <kbd>1</kbd><span><b>Female</b></span>
+          </button>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-value="male">
+            <kbd>2</kbd><span><b>Male</b></span>
+          </button>
+        </div>
+        <p class="error" role="alert"></p>
+      </section>
+
+      <section class="panel" data-step="age" data-pos="after">
+        <h2 id="q-age">How old are you?</h2>
+        <p class="hint">Resting energy use drops slightly each year.</p>
+        <label class="field field-lg">
+          <input id="age" type="text" inputmode="numeric" maxlength="3" placeholder="30" autocomplete="off" aria-labelledby="q-age" aria-describedby="err-age">
+          <span class="unit">years</span>
+        </label>
+        <p class="error" id="err-age" role="alert"></p>
+      </section>
+
+      <section class="panel" data-step="body" data-pos="after">
+        <h2>What are your height and weight?</h2>
+        <p class="hint">Switch units any time. Your numbers convert with you.</p>
+
+        <div class="measure" role="group" aria-labelledby="lbl-height">
+          <div class="measure-head">
+            <span id="lbl-height">Height</span>
+            <div class="toggle" role="group" aria-label="Height unit" data-unit="height">
+              <button type="button" data-value="cm" aria-pressed="true">cm</button>
+              <button type="button" data-value="ft" aria-pressed="false">ft</button>
+            </div>
+          </div>
+          <div class="fields" id="height-metric">
+            <label class="field"><input id="cm" type="text" inputmode="decimal" maxlength="5" placeholder="170" autocomplete="off" aria-label="Height in centimetres" aria-describedby="err-body"><span class="unit">cm</span></label>
+          </div>
+          <div class="fields" id="height-imperial" hidden>
+            <label class="field"><input id="ft" type="text" inputmode="numeric" maxlength="1" placeholder="5" autocomplete="off" aria-label="Height, feet" aria-describedby="err-body"><span class="unit">ft</span></label>
+            <label class="field"><input id="in" type="text" inputmode="decimal" maxlength="4" placeholder="7" autocomplete="off" aria-label="Height, inches" aria-describedby="err-body"><span class="unit">in</span></label>
+          </div>
+        </div>
+
+        <div class="measure" role="group" aria-labelledby="lbl-weight">
+          <div class="measure-head">
+            <span id="lbl-weight">Weight</span>
+            <div class="toggle" role="group" aria-label="Weight unit" data-unit="weight">
+              <button type="button" data-value="kg" aria-pressed="true">kg</button>
+              <button type="button" data-value="lbs" aria-pressed="false">lbs</button>
+            </div>
+          </div>
+          <div class="fields">
+            <label class="field"><input id="weight" type="text" inputmode="decimal" maxlength="5" placeholder="70" autocomplete="off" aria-labelledby="lbl-weight weight-unit" aria-describedby="err-body"><span class="unit" id="weight-unit">kg</span></label>
+          </div>
+        </div>
+        <p class="error" id="err-body" role="alert"></p>
+      </section>
+
+      <section class="panel" data-step="steps" data-pos="after">
+        <h2 id="q-steps">How many steps do you take a day?</h2>
+        <p class="hint">Your phone’s weekly average is a good guess.</p>
+        <div class="steps-read" aria-hidden="true">
+          <output class="steps-num" id="steps-num" for="steps">7,500</output>
+          <span class="steps-label" id="steps-label">Somewhat active</span>
+        </div>
+        <input class="slider" id="steps" type="range" min="0" max="20000" step="500" value="7500" aria-labelledby="q-steps">
+        <div class="scale" aria-hidden="true"><span>0</span><span>5k</span><span>10k</span><span>15k</span><span>20k</span></div>
+        <p class="steps-desc" id="steps-desc" aria-hidden="true"></p>
+      </section>
+
+      <section class="panel" data-step="results" data-pos="after">
+        <div class="bento">
+          <div class="tile tile-main">
+            <h2 id="r-title" tabindex="-1">Your daily target</h2>
+            <p class="total"><span aria-hidden="true" id="r-target">0</span><span class="sr-only" id="r-target-sr"></span> <small>kcal</small></p>
+            <p class="tile-note" id="r-summary"></p>
+          </div>
+          <div class="tile tile-macro" data-macro="protein">
+            <h3>Protein</h3>
+            <p class="grams"><span aria-hidden="true">0</span><span class="sr-only"></span><small>g</small></p>
+            <div class="meter" aria-hidden="true"><i></i></div>
+            <p class="tile-note"></p>
+          </div>
+          <div class="tile tile-macro" data-macro="carbs">
+            <h3>Carbs</h3>
+            <p class="grams"><span aria-hidden="true">0</span><span class="sr-only"></span><small>g</small></p>
+            <div class="meter" aria-hidden="true"><i></i></div>
+            <p class="tile-note"></p>
+          </div>
+          <div class="tile tile-macro" data-macro="fats">
+            <h3>Fats</h3>
+            <p class="grams"><span aria-hidden="true">0</span><span class="sr-only"></span><small>g</small></p>
+            <div class="meter" aria-hidden="true"><i></i></div>
+            <p class="tile-note"></p>
+          </div>
+          <div class="tile tile-half">
+            <h3>At rest (BMR)</h3>
+            <p class="stat"><span id="r-bmr"></span> <small>kcal</small></p>
+          </div>
+          <div class="tile tile-half">
+            <h3>Maintenance (TDEE)</h3>
+            <p class="stat"><span id="r-tdee"></span> <small>kcal</small></p>
+          </div>
+        </div>
+        <p class="caution" id="r-caution" hidden></p>
+        <div class="result-actions">
+          <button type="button" class="btn btn-ghost" id="edit">Edit answers</button>
+          <button type="button" class="btn btn-primary" id="restart">Start over</button>
+        </div>
+        <p class="fine">An estimate for healthy adults, not medical advice. It isn’t suited to pregnancy or breastfeeding.</p>
+      </section>
+    </div>
+
+    <footer class="nav" id="nav">
+      <button type="button" class="btn btn-ghost" id="back">Back</button>
+      <p class="keys" id="keys" aria-hidden="true"></p>
+      <button type="button" class="btn btn-primary" id="next">Continue</button>
+    </footer>
+  </main>
+  <noscript><p class="noscript">This calculator needs JavaScript to run.</p></noscript>
+</body>
+</html>
